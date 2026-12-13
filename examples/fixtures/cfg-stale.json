@@ -1,0 +1,20 @@
+{
+  "name": "billing-worker",
+  "fields": {
+    "minReplicas": {},
+    "maxReplicas": {},
+    "timeoutMs": {},
+    "retries": {}
+  },
+  "invariants": [
+    { "id": "I1", "expr": "minReplicas <= maxReplicas", "why": "扩容下界不能超过上界" }
+  ],
+  "reload": {
+    "mode": "sequential",
+    "steps": ["maxReplicas", "minReplicas"],
+    "onFailure": "abort"
+  },
+  "readers": [{ "name": "admin", "mode": "snapshot" }],
+  "from": { "minReplicas": 2, "maxReplicas": 8, "timeoutMs": 1000, "retries": 3 },
+  "to": { "minReplicas": 2, "maxReplicas": 12, "timeoutMs": 2000, "retries": 5 }
+}

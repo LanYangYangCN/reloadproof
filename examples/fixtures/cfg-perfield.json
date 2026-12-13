@@ -1,0 +1,19 @@
+{
+  "name": "metrics-scraper",
+  "fields": {
+    "minReplicas": {},
+    "maxReplicas": {},
+    "timeoutMs": {}
+  },
+  "invariants": [
+    { "id": "I1", "expr": "minReplicas <= maxReplicas", "why": "扩容下界不能超过上界" }
+  ],
+  "reload": {
+    "mode": "sequential",
+    "steps": ["maxReplicas", "minReplicas", "timeoutMs"],
+    "onFailure": "abort"
+  },
+  "readers": [{ "name": "metrics", "mode": "per-field" }],
+  "from": { "minReplicas": 2, "maxReplicas": 8, "timeoutMs": 1000 },
+  "to": { "minReplicas": 10, "maxReplicas": 12, "timeoutMs": 3000 }
+}

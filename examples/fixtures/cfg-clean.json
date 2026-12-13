@@ -1,0 +1,22 @@
+{
+  "name": "api-gateway",
+  "fields": {
+    "maxReplicas": {},
+    "minReplicas": {},
+    "timeoutMs": {},
+    "retries": {},
+    "listenPort": { "bootOnly": true }
+  },
+  "invariants": [
+    { "id": "I1", "expr": "minReplicas <= maxReplicas", "why": "扩容下界不能超过上界" },
+    { "id": "I2", "expr": "retries * timeoutMs <= 30000", "why": "最坏情况下的总重试预算" }
+  ],
+  "reload": {
+    "mode": "sequential",
+    "steps": ["maxReplicas", "minReplicas", "timeoutMs", "retries"],
+    "onFailure": "abort"
+  },
+  "readers": [{ "name": "admin", "mode": "snapshot" }],
+  "from": { "maxReplicas": 8, "minReplicas": 2, "timeoutMs": 1000, "retries": 3, "listenPort": 8080 },
+  "to": { "maxReplicas": 12, "minReplicas": 10, "timeoutMs": 2000, "retries": 5, "listenPort": 8080 }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "typo-invariant",
+  "fields": {
+    "minReplicas": {},
+    "maxReplicas": {}
+  },
+  "invariants": [
+    { "id": "I1", "expr": "minReplicas <=", "why": "写到一半被打断了" }
+  ],
+  "reload": {
+    "mode": "sequential",
+    "steps": ["maxReplicas", "minReplicas"],
+    "onFailure": "abort"
+  },
+  "readers": [{ "name": "admin", "mode": "snapshot" }],
+  "from": { "minReplicas": 2, "maxReplicas": 8 },
+  "to": { "minReplicas": 10, "maxReplicas": 12 }
+}

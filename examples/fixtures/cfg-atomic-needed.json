@@ -1,0 +1,19 @@
+{
+  "name": "dual-write-rename",
+  "fields": {
+    "timeoutMs": {},
+    "requestTimeoutMs": {},
+    "retries": {}
+  },
+  "invariants": [
+    { "id": "I1", "expr": "timeoutMs == requestTimeoutMs", "why": "迁移期双写字段，读旧名与读新名的代码路径必须看到同一个值" }
+  ],
+  "reload": {
+    "mode": "sequential",
+    "steps": ["timeoutMs", "requestTimeoutMs", "retries"],
+    "onFailure": "abort"
+  },
+  "readers": [{ "name": "admin", "mode": "snapshot" }],
+  "from": { "timeoutMs": 1000, "requestTimeoutMs": 1000, "retries": 3 },
+  "to": { "timeoutMs": 2000, "requestTimeoutMs": 2000, "retries": 5 }
+}

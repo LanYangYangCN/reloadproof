@@ -1,0 +1,21 @@
+{
+  "name": "queue-drain",
+  "fields": {
+    "minReplicas": {},
+    "maxReplicas": {},
+    "timeoutMs": {}
+  },
+  "invariants": [
+    { "id": "I1", "expr": "minReplicas <= maxReplicas", "why": "扩容下界不能超过上界" },
+    { "id": "I2", "expr": "timeoutMs <= 5000", "why": "单请求超时上限" }
+  ],
+  "reload": {
+    "mode": "sequential",
+    "steps": ["minReplicas", "maxReplicas", "timeoutMs"],
+    "onFailure": "rollback",
+    "rollbackOrder": "forward"
+  },
+  "readers": [{ "name": "admin", "mode": "snapshot" }],
+  "from": { "minReplicas": 9, "maxReplicas": 10, "timeoutMs": 1000 },
+  "to": { "minReplicas": 2, "maxReplicas": 3, "timeoutMs": 2000 }
+}

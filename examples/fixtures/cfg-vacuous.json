@@ -1,0 +1,19 @@
+{
+  "name": "noop-check",
+  "fields": {
+    "minReplicas": {},
+    "maxReplicas": {}
+  },
+  "invariants": [
+    { "id": "I1", "expr": "minReplicas <= maxReplicas", "why": "扩容下界不能超过上界" },
+    { "id": "I2", "expr": "1 < 2", "why": "这一行是抄模板留下来的，从来没改过" }
+  ],
+  "reload": {
+    "mode": "sequential",
+    "steps": ["maxReplicas", "minReplicas"],
+    "onFailure": "abort"
+  },
+  "readers": [{ "name": "admin", "mode": "snapshot" }],
+  "from": { "minReplicas": 2, "maxReplicas": 8 },
+  "to": { "minReplicas": 10, "maxReplicas": 12 }
+}
