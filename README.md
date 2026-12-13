@@ -562,10 +562,18 @@ npm 侧：`reloadproof` 404（可用）、`configproof` 已被占用、`hotreloa
 
 ## 四道门
 
-发布前这四条必须全绿，缺一条都不算做完：
+发布前这几条必须全绿，缺一条都不算做完。它们对应的 npm 脚本：
+
+| npm 脚本 | 实际执行 |
+| --- | --- |
+| `npm test` | `node --test` |
+| `npm run demo` | `node examples/demo.mjs` |
+| `npm run sync` | `node scripts/check-rules-sync.mjs` |
+| `npm run check:readme` | `node scripts/check-readme-commands.mjs` |
+| `npm run mutate` | `node scripts/mutate.mjs` |
 
 ```bash
-$ npm test 2>&1 | grep -E "^# (tests|pass|fail)"
+$ node --test 2>&1 | grep -E "^# (tests|pass|fail)"
 ```
 
 ```text
@@ -575,47 +583,43 @@ $ npm test 2>&1 | grep -E "^# (tests|pass|fail)"
 ```
 
 ```bash
-$ npm run sync; echo "exit=$?"
+$ node scripts/check-rules-sync.mjs; echo "exit=$?"
 ```
 
 ```text
-
-> reloadproof@0.1.0 sync
-> node scripts/check-rules-sync.mjs
-
 对账通过：9 项全部一致（规则 18 条 / 导出 58 个）。
 exit=0
 ```
 
 ```bash
-$ npm run mutate 2>&1 | tail -3
+$ node scripts/mutate.mjs 2>&1 | tail -4
 ```
 
 ```text
+✓ M12 抓住 —— CLI 吞掉退出码（永远 0）
     trace：退出码跟结论走，不因为「只是看看」就恒 0
 
 12 个变异全部被抓住，且每个都红在预期的用例上。
 ```
 
 ```bash
-$ npm run demo 2>&1 | tail -2
+$ node examples/demo.mjs | tail -1
 ```
 
 ```text
-────────────────────────────────────────────────────────────────────────
 6 个场景、27 组断言全部通过。
 ```
 
-第四条是 README 命令逐字节对账，它**验证不了自己** —— 让它去跑自己会无限递归。
+还有一条是 README 命令逐字节对账，它**验证不了自己** —— 让它去跑自己会无限递归。
 所以那一行只作命令示意，不用 `bash` 块标出来：
 
 ```sh
-npm run check:readme
+node scripts/check-readme-commands.mjs
 ```
 
-它验的是上面这四个块：每一对「命令 + 输出」都必须逐字节一致。示例输出只能由
-`npm run check:readme -- --fill` 从实测结果机械生成，不允许手抄 —— 手抄的示例即使
-「写对了」也无法证明它是程序输出的，而看起来完全正常的那种错误最难发现。
+它验的是上面四个块：每一对「命令 + 输出」都必须逐字节一致。示例输出只能由
+`node scripts/check-readme-commands.mjs --fill` 从实测结果机械生成，不允许手抄 ——
+手抄的示例即使「写对了」也无法证明它是程序输出的，而看起来完全正常的那种错误最难发现。
 
 ## 已知边界
 
